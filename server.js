@@ -9,6 +9,7 @@ import subjectsRouter from './routes/subjects.js';
 import auditRouter from './routes/audit.js';
 import authRouter from './routes/auth.js';
 import exportRouter from './routes/export.js';
+import whatsappRouter from './routes/whatsapp.js';
 import { seedInitialData } from './services/seedData.js';
 import { seedCtmsUsers } from './services/seedCtmsUsers.js';
 
@@ -96,9 +97,13 @@ app.use('/api/subjects', subjectsRouter);
 app.use('/api/audit-logs', auditRouter);
 app.use('/api/export', exportRouter);
 
+// WhatsApp Cloud API (Meta) — core CTMS communication channel
+app.use('/api/whatsapp', whatsappRouter);
+
 // Alias route for tridosha-metrics
 app.use('/api/dashboard/tridosha-metrics', (req, res, next) => {
-  req.url = '/tridosha-metrics';
+  // Preserve the query string (?trialId=...) when aliasing the route
+  req.url = (req.originalUrl || req.url).replace('/api/dashboard', '');
   trialsRouter(req, res, next);
 });
 

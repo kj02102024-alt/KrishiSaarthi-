@@ -55,7 +55,13 @@ export async function seedCtmsUsers() {
       },
     ];
 
-    await CtmsUser.insertMany(users);
+    // Save each document individually so the pre('save') hook runs
+    // and bcrypt hashes the password before it is persisted.
+    // insertMany() bypasses Mongoose middleware, which previously left
+    // passwords in plaintext and broke bcrypt.compare() at login.
+    for (const u of users) {
+      await new CtmsUser(u).save();
+    }
 
     console.log('┌─────────────────────────────────────────────────────────────┐');
     console.log('│  CTMS Staff Accounts Created (Change passwords immediately!) │');
